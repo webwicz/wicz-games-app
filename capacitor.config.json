@@ -1,0 +1,12 @@
+{
+  "appId": "com.ciunowicz.wiczgames",
+  "appName": "Wicz Games",
+  "webDir": "www",
+  "server": { "iosScheme": "capacitor", "hostname": "localhost" },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#1a1c2c",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

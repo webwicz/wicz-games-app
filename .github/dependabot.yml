@@ -1,0 +1,17 @@
+# Monthly, one grouped PR per ecosystem for minor and patch updates. Majors come as their own PRs.
+# Dependabot PRs can't read Actions secrets: GAMES_READ_PAT must also be a Dependabot secret.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { update-types: [minor, patch] }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      npm: { update-types: [minor, patch] }
+    ignore:
+      # sharp is pinned exactly: a new version can change icon bytes. Bump it on purpose and re-run make-icons.
+      - dependency-name: sharp

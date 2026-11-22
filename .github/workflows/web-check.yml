@@ -1,0 +1,47 @@
+name: web-check
+# Every PR: build all games into www/ and smoke-test them offline. Linux only: PRs never spend macOS minutes.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: { contents: read }
+concurrency:
+  group: web-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check out games from games.json
+        env:
+          GAMES_READ_PAT: ${{ secrets.GAMES_READ_PAT }}
+        run: bash scripts/checkout-games.sh
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            games/*/package-lock.json
+
+      - run: npm ci
+
+      - name: Build all games into www/ (fails on leaked links or any game build failure)
+        run: node scripts/assemble.mjs
+
+      - name: Icons and splash are reproducible
+        run: |
+          node scripts/make-icons.mjs
+          git diff --exit-code --stat -- ios/App/App/Assets.xcassets || { echo "::error::make-icons.mjs output differs from the committed files"; exit 1; }
+
+      - name: Offline smoke test (WebKit, Capacitor-router server, network blocked)
+        run: |
+          npx playwright install --with-deps webkit
+          npx playwright test

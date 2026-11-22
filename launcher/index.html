@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Wicz Games</title>
+  <script src="/_shared/debug-overlay.js"></script>
+  <style>
+    :root { --bg: #1a1c2c; --tile: #2b2e48; --ring: #ffcd75; }
+    html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; overscroll-behavior: none; }
+    body {
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      box-sizing: border-box;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      display: grid; place-items: center;
+    }
+    /* 2x2 when upright, one row when sideways. No words: every button is a picture. */
+    #games { display: grid; gap: 4vmin; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 92vh * 0.75); }
+    @media (orientation: landscape) { #games { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); width: min(100%, 120vh); } }
+    #games a {
+      display: grid; place-items: center; aspect-ratio: 1; border-radius: 9%;
+      background: var(--tile); box-shadow: 0 1vmin 0 #0f1020; transition: transform 0.12s;
+    }
+    #games a:active { transform: scale(0.94); }
+    #games a[aria-disabled="true"] { pointer-events: none; opacity: 0.4; }
+    #games img { width: 84%; height: 84%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+  </style>
+</head>
+<body>
+  <nav id="games" aria-label="Games"></nav>
+  <script>
+    // Pictures for each game in games.json (written by assemble.mjs). Links must end in /index.html:
+    // Capacitor serves the launcher for any path without a file extension.
+    fetch("/games.json")
+      .then((r) => r.json())
+      .then((games) => {
+        const nav = document.getElementById("games");
+        nav.style.setProperty("--n", Math.min(games.length, 4));
+        for (const g of games) {
+          const a = document.createElement("a");
+          a.href = "/" + g.slug + "/index.html";
+          a.dataset.slug = g.slug;
+          a.setAttribute("aria-label", g.title);
+          const img = document.createElement("img");
+          img.src = "/pics/" + g.slug + ".svg";
+          img.alt = "";
+          a.append(img);
+          nav.append(a);
+        }
+      })
+      .catch((e) => console.error("launcher: could not read games.json", e));
+  </script>
+</body>
+</html>

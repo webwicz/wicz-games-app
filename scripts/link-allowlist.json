@@ -1,0 +1,4 @@
+{
+  "_comment": "http(s) navigation targets allowed in www/ (e.g. inside bundled libraries). Each entry: { \"prefix\": \"https://...\", \"reason\": \"why it is safe\" }. Never add ciunowicz.com.",
+  "allow": []
+}

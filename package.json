@@ -1,0 +1,28 @@
+{
+  "name": "wicz-games-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wicz Games: the family games in one offline iOS/iPadOS app (Capacitor), shipped through TestFlight.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "games": "bash scripts/checkout-games.sh",
+    "assemble": "node scripts/assemble.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "serve": "node scripts/cap-serve.mjs",
+    "test": "playwright test",
+    "sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/ios": "^8.6.2",
+    "@capacitor/preferences": "^8.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
+    "@playwright/test": "1.65.1",
+    "sharp": "0.35.5"
+  }
+}
